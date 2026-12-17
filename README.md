@@ -1,26 +1,34 @@
-# Machine learning notes · A single sigmoid unit
+# One sigmoid unit · Why does the first update work?
 
-This repository links to the [original article collection](https://medium.com/@charliechenyuzhang). The [archived Colab file](medium-ML-nn.ipynb) contains one empty code cell. Its original experiment cannot be recovered from that file.
+I began [writing about machine learning](https://medium.com/@charliechenyuzhang) in 2018. My goal was to let readers check an explanation with a small experiment. The [archived Colab notebook](medium-ML-nn.ipynb) contains one empty code cell. A later [Python companion](neuron_demo.py) supplies the example below while preserving the original file.
 
-## What one neuron can learn
+## Work out one step by hand
 
-Four synthetic points form a simple classification problem. Inputs −2 and −1 have label 0. Inputs 1 and 2 have label 1. The model starts with zero weight and bias, so its initial probability is 0.5 everywhere.
+The four inputs `−2, −1, 1, 2` have labels `0, 0, 1, 1`. With weight and bias both zero, the sigmoid outputs 0.5 everywhere.
 
-The gradient update adjusts the weight and bias using all four points. Two additional inputs, −0.5 and +0.5, probe either side of the boundary without repeating a training point.
+| Quantity | First update |
+|---|---|
+| Prediction errors | `0.5, 0.5, −0.5, −0.5` |
+| Mean error | `0`, so the bias stays zero |
+| Mean of input × error | `(−1 − 0.5 − 0.5 − 1) / 4 = −0.75` |
+| New weight at learning rate 0.2 | `0 − 0.2 × (−0.75) = 0.15` |
+
+The first update already puts positive inputs above 0.5. The script checks two probes between the training points.
 
 | Probe | Initial probability | After 1,000 steps |
 |---|---:|---:|
 | −0.5 | 0.5000 | 0.0888 |
 | +0.5 | 0.5000 | 0.9112 |
 
-A new, separate [Python example](neuron_demo.py) shows how a sigmoid unit learns a threshold with gradient descent. It uses four synthetic points and the standard library. The original notebook remains unchanged.
+These values come from the later demonstration. A single threshold can separate this dataset. Assigning the two inner points one label and the outer points the other gives a counterexample that more steps cannot fix.
 
-Run the script, then change the number of optimization steps in `fit`. Compare the predicted probabilities at −0.5 and +0.5 as training progresses. The example has no external data or cloud requirements.
-
-## Run the example
+<details>
+<summary>Run the companion script</summary>
 
 ```sh
 python3 neuron_demo.py
 ```
 
-The printed values belong to this companion demonstration. For a revealing counterexample, assign the inner points one class and the outer points the other. A single threshold cannot separate those labels, however many optimization steps you take.
+Only the Python standard library is needed. Set `steps=1` in `fit` to compare with the hand calculation. Restore 1,000 steps to reproduce the table. The built-in check verifies which side of 0.5 each probe lands on.
+
+</details>
